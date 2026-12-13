@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sumunar Shop — Rekomendasi Pilihan</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <div class="app">
     <header class="hero">
       <div class="hero-banner-wrap">
         <img
-          src="images/sumunar-banner.webp"
+          src="images/sumunar-banner.png"
           alt="Sumunar | Bikin Nggak Ribet — Rekomendasi pilihan, bukan asal racun"
           class="hero-banner-img"
         />
@@ -39,15 +39,23 @@
       </div>
     </section>
 
-    <div id="statusBar" class="status-bar">Memuat rekomendasi...</div>
+    <div class="toolbar-row">
+      <div id="statusBar" class="status-bar">Memuat rekomendasi...</div>
+      <div class="grid-switcher" role="group" aria-label="Pilihan jumlah kolom grid">
+        <span class="grid-label">Grid:</span>
+        <button type="button" class="grid-btn" data-cols="1" title="1 kolom">1x</button>
+        <button type="button" class="grid-btn active" data-cols="2" title="2 kolom">2x</button>
+        <button type="button" class="grid-btn" data-cols="3" title="3 kolom">3x</button>
+      </div>
+    </div>
 
-    <main id="productGrid" class="product-grid" aria-live="polite"></main>
+    <main id="productGrid" class="product-grid cols-2" aria-live="polite"></main>
 
     <footer class="footer">
       <p>Sumunar Shop • Kurasi produk praktis dari Shopee, TikTok &amp; Sumunar Digital</p>
     </footer>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
