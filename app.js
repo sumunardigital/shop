@@ -118,7 +118,8 @@ function renderProducts() {
     return;
   }
 
-  els.productGrid.innerHTML = filtered.map(item => {
+  els.productGrid.innerHTML = filtered.map((item, index) => {
+    const nomorUrut = index + 1;
     const imgSrc = sanitizeUrl(item.gambar);
     const href = sanitizeUrl(item.link_affiliate) || '#';
     const mediaHtml = imgSrc
@@ -133,7 +134,7 @@ function renderProducts() {
             <span class="platform-tag">${escapeHtml(item.platform || 'Rekomendasi')}</span>
             ${item.harga_tampil ? `<span class="price-text">${escapeHtml(item.harga_tampil)}</span>` : ''}
           </div>
-          <h2 class="card-title">${escapeHtml(item.nama_produk)}</h2>
+          <h2 class="card-title">${nomorUrut}. ${escapeHtml(item.nama_produk)}</h2>
           <p class="card-reason">${escapeHtml(item.alasan_singkat || 'Pilihan praktis untuk kebutuhan harian.')}</p>
           <a class="cta-btn" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer nofollow">
             Lihat Produk
