@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sumunar Shop — Rekomendasi Pilihan</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div class="brand-badge">SUMUNAR SHOP</div>
+      <h1>Rekomendasi pilihan, bukan asal racun</h1>
+      <p class="subtitle">Barang &amp; tools praktis yang bikin aktivitas harian lebih ringkas.</p>
+    </header>
+
+    <section class="controls" aria-label="Pencarian dan filter produk">
+      <div class="search-wrap">
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Cari produk, kategori, atau platform..."
+          autocomplete="off"
+        />
+      </div>
+      <div id="categoryBar" class="category-bar" role="tablist" aria-label="Kategori produk">
+        <button type="button" class="chip active" data-category="">Semua</button>
+      </div>
+    </section>
+
+    <div id="statusBar" class="status-bar">Memuat rekomendasi...</div>
+
+    <main id="productGrid" class="product-grid" aria-live="polite"></main>
+
+    <footer class="footer">
+      <p>Sumunar Shop • Kurasi produk praktis dari Shopee, TikTok &amp; Sumunar Digital</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
