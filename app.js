@@ -1,19 +1,22 @@
 const API_URL = 'https://script.google.com/macros/s/AKfycbw-yfCJfG-KevhZCQQ7F82Zl1fX7B84xh_p_nu5OskKHM2kh0mqW99YpgNvYAkhefmE/exec';
 const CACHE_KEY = 'sumunar_shop_cache_v1';
+const GRID_PREF_KEY = 'sumunar_shop_grid_cols_v1';
 const CACHE_TTL_MS = 10 * 60 * 1000; // 10 menit
 
 const state = {
   categories: [],
   products: [],
   selectedCategory: '',
-  searchQuery: ''
+  searchQuery: '',
+  gridCols: readGridPref()
 };
 
 const els = {
   searchInput: document.getElementById('searchInput'),
   categoryBar: document.getElementById('categoryBar'),
   statusBar: document.getElementById('statusBar'),
-  productGrid: document.getElementById('productGrid')
+  productGrid: document.getElementById('productGrid'),
+  gridButtons: Array.from(document.querySelectorAll('.grid-btn'))
 };
 
 function escapeHtml(str) {
@@ -32,6 +35,38 @@ function sanitizeUrl(url) {
     return trimmed;
   }
   return '';
+}
+
+function readGridPref() {
+  try {
+    const saved = Number(localStorage.getItem(GRID_PREF_KEY));
+    if (saved === 1 || saved === 2 || saved === 3) return saved;
+  } catch (_) {
+    // Abaikan jika storage tidak tersedia
+  }
+  return 2;
+}
+
+function writeGridPref(cols) {
+  try {
+    localStorage.setItem(GRID_PREF_KEY, String(cols));
+  } catch (_) {
+    // Abaikan jika storage tidak tersedia
+  }
+}
+
+function applyGridCols(cols) {
+  const validCols = [1, 2, 3].includes(Number(cols)) ? Number(cols) : 2;
+  state.gridCols = validCols;
+  writeGridPref(validCols);
+
+  els.productGrid.classList.remove('cols-1', 'cols-2', 'cols-3');
+  els.productGrid.classList.add('cols-' + validCols);
+
+  els.gridButtons.forEach(btn => {
+    const btnCols = Number(btn.getAttribute('data-cols'));
+    btn.classList.toggle('active', btnCols === validCols);
+  });
 }
 
 function readCache() {
@@ -190,6 +225,13 @@ async function loadCatalog() {
   }
 }
 
+els.gridButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const cols = Number(btn.getAttribute('data-cols'));
+    applyGridCols(cols);
+  });
+});
+
 els.categoryBar.addEventListener('click', event => {
   const btn = event.target.closest('.chip');
   if (!btn) return;
@@ -203,4 +245,5 @@ els.searchInput.addEventListener('input', event => {
   renderProducts();
 });
 
+applyGridCols(state.gridCols);
 loadCatalog();
