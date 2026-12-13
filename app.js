@@ -1,4 +1,4 @@
-const API_URL = 'GANTI_DENGAN_URL_EXEC_KAMU';
+const API_URL = 'https://script.google.com/macros/s/AKfycbw-yfCJfG-KevhZCQQ7F82Zl1fX7B84xh_p_nu5OskKHM2kh0mqW99YpgNvYAkhefmE/exec';
 const CACHE_KEY = 'sumunar_shop_cache_v1';
 const CACHE_TTL_MS = 10 * 60 * 1000; // 10 menit
 
