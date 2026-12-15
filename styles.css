@@ -3,13 +3,16 @@
   --surface: #ffffff;
   --text: #16211b;
   --muted: #58665f;
-  --line: #dfe6e1;
+  --line: #dce4df;
   --accent: #176b55;
   --accent-dark: #115241;
   --accent-soft: #e6f3ee;
-  --radius: 18px;
-  --shadow-sm: 0 4px 14px rgba(20, 42, 32, 0.05);
-  --shadow-hover: 0 14px 28px rgba(23, 107, 85, 0.14);
+  --radius-lg: 8px;
+  --radius-md: 6px;
+  --radius-sm: 4px;
+  --shadow-sm: 0 2px 8px rgba(20, 42, 32, 0.05);
+  --shadow-sticky: 0 6px 18px rgba(20, 42, 32, 0.08);
+  --shadow-hover: 0 10px 22px rgba(23, 107, 85, 0.14);
 }
 
 * {
@@ -20,7 +23,7 @@ html,
 body {
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
   background: radial-gradient(circle at top right, #e8f5ee 0%, var(--bg) 52%);
   color: var(--text);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -30,15 +33,16 @@ body {
 
 .app {
   width: 100%;
-  max-width: 920px;
+  max-width: 940px;
   margin: 0 auto;
-  padding: 16px 14px 44px;
+  padding: 14px 12px 44px;
 }
 
+/* Animasi @keyframes Ringan */
 @keyframes heroEnter {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -52,18 +56,36 @@ body {
     transform: translateY(0) rotate(0deg) scale(1);
   }
   50% {
-    transform: translateY(-4px) rotate(14deg) scale(1.12);
+    transform: translateY(-3px) rotate(12deg) scale(1.1);
   }
 }
 
 @keyframes cardReveal {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.99);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
+  }
+}
+
+@keyframes spinRing {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulseText {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(0.985);
   }
 }
 
@@ -71,18 +93,18 @@ body {
 .hero {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   box-shadow: var(--shadow-sm);
-  animation: heroEnter 0.45s ease-out both;
+  animation: heroEnter 0.4s ease-out both;
 }
 
 .hero-banner-wrap {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 6.5;
-  max-height: 240px;
+  max-height: 230px;
   overflow: hidden;
   background: #dff2e8;
 }
@@ -93,33 +115,33 @@ body {
   object-fit: cover;
   object-position: center;
   display: block;
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hero:hover .hero-banner-img {
-  transform: scale(1.025);
+  transform: scale(1.02);
 }
 
 .hero-sparkle {
   position: absolute;
   top: 10px;
   right: 12px;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.92);
   color: var(--accent);
   font-size: 13px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   animation: sparkleFloat 2.8s ease-in-out infinite;
   pointer-events: none;
 }
 
 .hero-copy {
-  padding: 15px 16px 16px;
+  padding: 14px 16px;
 }
 
 .brand-badge {
@@ -129,50 +151,58 @@ body {
   letter-spacing: 0.08em;
   color: var(--accent);
   background: var(--accent-soft);
-  padding: 5px 10px;
-  border-radius: 999px;
-  margin-bottom: 8px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 6px;
 }
 
 .hero h1 {
-  margin: 0 0 6px;
-  font-size: clamp(20px, 5vw, 25px);
+  margin: 0 0 4px;
+  font-size: clamp(19px, 4.8vw, 24px);
   line-height: 1.22;
 }
 
 .subtitle {
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
-/* Search & Filter */
-.controls {
-  margin-bottom: 10px;
+/* Sticky Header Minimalis saat Scroll */
+.sticky-controls {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(244, 247, 245, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0 8px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-sticky);
 }
 
 .search-wrap input {
   width: 100%;
-  padding: 12px 14px;
-  border-radius: 12px;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--text);
-  font-size: 15px;
-  margin-bottom: 10px;
-  box-shadow: 0 2px 6px rgba(20, 42, 32, 0.03);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  font-size: 14px;
+  margin-bottom: 7px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .search-wrap input:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(23, 107, 85, 0.15);
+  box-shadow: 0 0 0 2px rgba(23, 107, 85, 0.16);
 }
 
 .category-bar {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   overflow-x: auto;
   padding-bottom: 4px;
   scrollbar-width: none;
@@ -187,13 +217,13 @@ body {
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--text);
-  border-radius: 999px;
-  padding: 8px 14px;
-  font-size: 13px;
+  border-radius: var(--radius-sm);
+  padding: 6px 11px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  transition: transform 0.15s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 
 .chip:hover {
@@ -211,34 +241,94 @@ body {
   color: #ffffff;
 }
 
+/* Filter Rentang Data (Muncul Otomatis jika > 50 Produk) */
+.range-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.range-bar-wrap::-webkit-scrollbar {
+  display: none;
+}
+
+.range-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  flex: 0 0 auto;
+}
+
+.range-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.range-btn {
+  flex: 0 0 auto;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.range-btn:hover {
+  border-color: var(--accent);
+}
+
+.range-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
 /* Toolbar Status + Pilihan Grid */
 .toolbar-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 12px;
+  margin-top: 6px;
 }
 
 .status-bar {
   font-size: 12px;
+  font-weight: 600;
   color: var(--muted);
   min-height: 18px;
+}
+
+.status-bar.is-loading {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+  animation: pulseText 1.25s ease-in-out infinite;
 }
 
 .grid-switcher {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 3px 6px;
+  border-radius: var(--radius-sm);
+  padding: 2px 5px;
 }
 
 .grid-label {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--muted);
   margin-right: 2px;
@@ -248,10 +338,10 @@ body {
   border: 0;
   background: transparent;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
-  padding: 5px 8px;
-  border-radius: 7px;
+  padding: 4px 7px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
@@ -264,6 +354,46 @@ body {
 .grid-btn.active {
   background: var(--accent);
   color: #ffffff;
+}
+
+/* Animasi Loading Besar & Ringan */
+.loading-box {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 40px 20px;
+  box-shadow: var(--shadow-sm);
+  animation: cardReveal 0.3s ease-out both;
+}
+
+.loading-spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--accent-soft);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  margin-bottom: 12px;
+  animation: spinRing 0.8s linear infinite;
+}
+
+.loading-title {
+  margin: 0 0 4px;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--accent);
+  animation: pulseText 1.3s ease-in-out infinite;
+}
+
+.loading-sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 /* Grid Produk Dinamis (1x, 2x, 3x) */
@@ -290,7 +420,7 @@ body {
 
 @media (min-width: 640px) {
   .app {
-    padding: 22px 20px 48px;
+    padding: 20px 18px 48px;
   }
   .product-grid.cols-2 {
     gap: 16px;
@@ -306,20 +436,26 @@ body {
   min-width: 0;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow: var(--shadow-sm);
-  animation: cardReveal 0.35s ease-out both;
-  animation-delay: calc(min(var(--i, 0), 8) * 40ms);
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.25s ease;
+  animation: cardReveal 0.32s ease-out both;
+  animation-delay: calc(min(var(--i, 0), 8) * 35ms);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease;
 }
 
 .card:hover {
   transform: translateY(-4px);
   box-shadow: var(--shadow-hover);
-  border-color: #b8d8cc;
+  border-color: #b4d5c8;
+}
+
+.card-media-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
 }
 
 .card-media {
@@ -335,11 +471,11 @@ body {
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .card:hover .card-media img {
-  transform: scale(1.045);
+  transform: scale(1.04);
 }
 
 .card-placeholder {
@@ -358,7 +494,7 @@ body {
   display: flex;
   flex-direction: column;
   flex: 1;
-  padding: 12px 13px 14px;
+  padding: 11px 12px 13px;
 }
 
 .meta-row {
@@ -367,7 +503,7 @@ body {
   justify-content: space-between;
   gap: 6px;
   flex-wrap: wrap;
-  margin-bottom: 7px;
+  margin-bottom: 6px;
   font-size: 11.5px;
 }
 
@@ -375,8 +511,8 @@ body {
   background: var(--accent-soft);
   color: var(--accent);
   font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 999px;
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
 }
 
 .price-text {
@@ -385,20 +521,26 @@ body {
   font-size: 12.5px;
 }
 
+.card-title-link {
+  text-decoration: none;
+  color: inherit;
+}
+
 .card-title {
   margin: 0 0 6px;
   font-size: 15px;
   line-height: 1.3;
   overflow-wrap: anywhere;
-  transition: color 0.2s ease;
+  transition: color 0.18s ease;
 }
 
+.card-title-link:hover .card-title,
 .card:hover .card-title {
   color: var(--accent);
 }
 
 .card-reason {
-  margin: 0 0 12px;
+  margin: 0 0 11px;
   color: var(--muted);
   font-size: 12.5px;
   overflow-wrap: anywhere;
@@ -416,14 +558,14 @@ body {
   color: #ffffff;
   font-weight: 700;
   font-size: 13px;
-  padding: 9px 12px;
-  border-radius: 11px;
-  transition: background-color 0.2s ease, transform 0.18s ease;
+  padding: 8px 11px;
+  border-radius: var(--radius-md);
+  transition: background-color 0.18s ease, transform 0.15s ease;
 }
 
 .cta-btn::after {
   content: "→";
-  transition: transform 0.2s ease;
+  transition: transform 0.18s ease;
 }
 
 .cta-btn:hover {
@@ -438,9 +580,9 @@ body {
   transform: scale(0.98);
 }
 
-/* Penyesuaian saat mode 1 kolom (lebih lega) */
+/* Mode 1 Kolom */
 .product-grid.cols-1 .card-body {
-  padding: 16px 18px 18px;
+  padding: 15px 16px 17px;
 }
 
 .product-grid.cols-1 .card-title {
@@ -453,12 +595,12 @@ body {
 
 .product-grid.cols-1 .cta-btn {
   font-size: 14px;
-  padding: 11px 14px;
+  padding: 10px 14px;
 }
 
-/* Penyesuaian saat mode 3 kolom (kompak di HP & desktop) */
+/* Mode 3 Kolom */
 .product-grid.cols-3 .card {
-  border-radius: 13px;
+  border-radius: var(--radius-md);
 }
 
 .product-grid.cols-3 .card-body {
@@ -472,7 +614,7 @@ body {
 
 .product-grid.cols-3 .platform-tag {
   font-size: 10px;
-  padding: 2px 6px;
+  padding: 2px 5px;
 }
 
 .product-grid.cols-3 .price-text {
@@ -492,8 +634,8 @@ body {
 
 .product-grid.cols-3 .cta-btn {
   font-size: 11px;
-  padding: 7px 6px;
-  border-radius: 9px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
 }
 
 .empty-state {
@@ -501,15 +643,15 @@ body {
   text-align: center;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   padding: 32px 18px;
   color: var(--muted);
   font-size: 14px;
-  animation: cardReveal 0.35s ease-out both;
+  animation: cardReveal 0.3s ease-out both;
 }
 
 .footer {
-  margin-top: 28px;
+  margin-top: 26px;
   text-align: center;
   color: var(--muted);
   font-size: 12px;
