@@ -91,18 +91,26 @@ function writeCache(data) {
   } catch (_) {}
 }
 
+/**
+ * Menormalkan produk & mengurutkan dari urutan TERBESAR ke TERKECIL (terbaru paling atas).
+ * Jika ada nilai urutan yang sama/duplikat, pertahankan posisi relatif aslinya.
+ */
 function normalizeAndSortProducts(rawProducts) {
   const list = Array.isArray(rawProducts) ? rawProducts : [];
   return list
     .map((item, idx) => {
       const parsedOrder = Number(item.urutan);
-      const urutan = Number.isFinite(parsedOrder) && parsedOrder > 0 ? parsedOrder : (list.length - idx);
+      const urutan = Number.isFinite(parsedOrder) && parsedOrder > 0 ? parsedOrder : (idx + 1);
       return {
         ...item,
-        urutan
+        urutan,
+        _rowIndex: idx
       };
     })
-    .sort((a, b) => b.urutan - a.urutan);
+    .sort((a, b) => {
+      if (b.urutan !== a.urutan) return b.urutan - a.urutan;
+      return a._rowIndex - b._rowIndex;
+    });
 }
 
 function renderCategories() {
@@ -260,7 +268,10 @@ function renderProducts() {
     return;
   }
 
-  els.statusBar.textContent = `Menampilkan ${filtered.length} dari ${state.products.length} produk pilihan`;
+  const hasFilter = Boolean(state.selectedCategory || state.selectedRange || state.searchQuery.trim());
+  els.statusBar.textContent = hasFilter
+    ? `Menampilkan ${filtered.length} produk (dari total ${state.products.length} produk)`
+    : `Menampilkan ${filtered.length} dari ${state.products.length} produk pilihan`;
 
   if (filtered.length === 0) {
     els.productGrid.innerHTML = `
