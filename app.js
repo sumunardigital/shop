@@ -2,11 +2,13 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbw-yfCJfG-KevhZCQQ7F82Z
 const CACHE_KEY = 'sumunar_shop_cache_v1';
 const GRID_PREF_KEY = 'sumunar_shop_grid_cols_v1';
 const CACHE_TTL_MS = 10 * 60 * 1000; // 10 menit
+const RANGE_STEP = 50;
 
 const state = {
   categories: [],
-  products: [],
+  products: [], // Sudah diurutkan dari urutan terbesar ke terkecil (terbaru di depan)
   selectedCategory: '',
+  selectedRange: '', // Format "start-end", misal "1-50", "51-100", atau "" untuk semua
   searchQuery: '',
   gridCols: readGridPref()
 };
@@ -14,6 +16,8 @@ const state = {
 const els = {
   searchInput: document.getElementById('searchInput'),
   categoryBar: document.getElementById('categoryBar'),
+  rangeBarWrap: document.getElementById('rangeBarWrap'),
+  rangeBar: document.getElementById('rangeBar'),
   statusBar: document.getElementById('statusBar'),
   productGrid: document.getElementById('productGrid'),
   gridButtons: Array.from(document.querySelectorAll('.grid-btn'))
@@ -93,12 +97,58 @@ function writeCache(data) {
   }
 }
 
+/**
+ * Menormalkan produk & mengurutkan dari urutan TERBESAR ke TERKECIL (terbaru paling atas).
+ */
+function normalizeAndSortProducts(rawProducts) {
+  const list = Array.isArray(rawProducts) ? rawProducts : [];
+  return list
+    .map((item, idx) => {
+      const parsedOrder = Number(item.urutan);
+      const urutan = Number.isFinite(parsedOrder) && parsedOrder > 0 ? parsedOrder : (list.length - idx);
+      return {
+        ...item,
+        urutan
+      };
+    })
+    .sort((a, b) => b.urutan - a.urutan);
+}
+
+/**
+ * Filter kategori hanya menampilkan kategori yang memiliki minimal 1 produk aktif.
+ */
 function renderCategories() {
+  const activeCategorySlugs = new Set(
+    state.products
+      .map(item => String(item.kategori || '').trim())
+      .filter(Boolean)
+  );
+
+  // Jika kategori terpilih sudah tidak punya produk, reset ke Semua
+  if (state.selectedCategory && !activeCategorySlugs.has(state.selectedCategory)) {
+    state.selectedCategory = '';
+  }
+
+  const availableCategories = state.categories.filter(cat =>
+    activeCategorySlugs.has(String(cat.slug || '').trim())
+  );
+
+  // Fallback jika ada slug kategori di produk yang belum terdaftar di array categories
+  const knownSlugs = new Set(availableCategories.map(c => c.slug));
+  activeCategorySlugs.forEach(slug => {
+    if (!knownSlugs.has(slug)) {
+      availableCategories.push({
+        slug,
+        nama_kategori: slug
+      });
+    }
+  });
+
   const buttons = [
     `<button type="button" class="chip ${state.selectedCategory === '' ? 'active' : ''}" data-category="">Semua</button>`
   ];
 
-  state.categories.forEach(cat => {
+  availableCategories.forEach(cat => {
     const activeClass = state.selectedCategory === cat.slug ? 'active' : '';
     buttons.push(
       `<button type="button" class="chip ${activeClass}" data-category="${escapeHtml(cat.slug)}">${escapeHtml(cat.nama_kategori)}</button>`
@@ -108,27 +158,111 @@ function renderCategories() {
   els.categoryBar.innerHTML = buttons.join('');
 }
 
+/**
+ * Filter rentang 1-50, 51-100, dst. hanya muncul jika total produk > 50.
+ */
+function renderRangeBar() {
+  const total = state.products.length;
+  if (total <= RANGE_STEP) {
+    state.selectedRange = '';
+    els.rangeBarWrap.hidden = true;
+    els.rangeBar.innerHTML = '';
+    return;
+  }
+
+  const maxOrder = Math.max(
+    total,
+    ...state.products.map(p => Number(p.urutan) || 0)
+  );
+  const totalBuckets = Math.ceil(maxOrder / RANGE_STEP);
+  const ranges = [];
+
+  for (let i = 0; i < totalBuckets; i++) {
+    const start = i * RANGE_STEP + 1;
+    const end = (i + 1) * RANGE_STEP;
+    ranges.push(`${start}-${end}`);
+  }
+
+  if (state.selectedRange && !ranges.includes(state.selectedRange)) {
+    state.selectedRange = '';
+  }
+
+  els.rangeBarWrap.hidden = false;
+  const buttons = [
+    `<button type="button" class="range-btn ${state.selectedRange === '' ? 'active' : ''}" data-range="">Semua</button>`
+  ];
+
+  ranges.forEach(r => {
+    const activeClass = state.selectedRange === r ? 'active' : '';
+    buttons.push(
+      `<button type="button" class="range-btn ${activeClass}" data-range="${escapeHtml(r)}">${escapeHtml(r)}</button>`
+    );
+  });
+
+  els.rangeBar.innerHTML = buttons.join('');
+}
+
+function matchesOrderSearch(urutan, rawQuery) {
+  const trimmed = rawQuery.trim();
+  if (!trimmed) return false;
+  // Jika query murni angka, cek apakah nomor urutan mengandung angka tersebut (misal "3" cocok dengan 3, 13, 23, 33)
+  if (/^\d+$/.test(trimmed)) {
+    return String(urutan).includes(trimmed);
+  }
+  return false;
+}
+
 function getFilteredProducts() {
   const q = state.searchQuery.trim().toLowerCase();
+  let startRange = null;
+  let endRange = null;
+
+  if (state.selectedRange && state.products.length > RANGE_STEP) {
+    const parts = state.selectedRange.split('-').map(Number);
+    if (parts.length === 2 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1])) {
+      startRange = parts[0];
+      endRange = parts[1];
+    }
+  }
 
   return state.products.filter(item => {
     const matchCategory = !state.selectedCategory || item.kategori === state.selectedCategory;
     if (!matchCategory) return false;
 
+    if (startRange !== null && endRange !== null) {
+      const orderNum = Number(item.urutan) || 0;
+      if (orderNum < startRange || orderNum > endRange) return false;
+    }
+
     if (!q) return true;
 
+    const matchOrderNum = matchesOrderSearch(item.urutan, q);
     const haystack = [
       item.nama_produk,
       item.kategori,
       item.platform,
-      item.alasan_singkat
+      item.alasan_singkat,
+      String(item.urutan || '')
     ].join(' ').toLowerCase();
 
-    return haystack.includes(q);
+    return matchOrderNum || haystack.includes(q);
   });
 }
 
+function renderLoadingState(message = 'Memuat data produk...') {
+  els.statusBar.classList.add('is-loading');
+  els.statusBar.textContent = message;
+  els.productGrid.innerHTML = `
+    <div class="loading-box" role="status">
+      <div class="loading-spinner" aria-hidden="true"></div>
+      <p class="loading-title">${escapeHtml(message)}</p>
+      <p class="loading-sub">Mohon tunggu sebentar, sedang mengambil data katalog</p>
+    </div>
+  `;
+}
+
 function renderProducts() {
+  els.statusBar.classList.remove('is-loading');
   const filtered = getFilteredProducts();
 
   if (state.products.length === 0) {
@@ -154,7 +288,7 @@ function renderProducts() {
   }
 
   els.productGrid.innerHTML = filtered.map((item, index) => {
-    const nomorUrut = index + 1;
+    const nomorUrut = item.urutan;
     const imgSrc = sanitizeUrl(item.gambar);
     const href = sanitizeUrl(item.link_affiliate) || '#';
     const mediaHtml = imgSrc
@@ -163,13 +297,17 @@ function renderProducts() {
 
     return `
       <article class="card" style="--i: ${index};">
-        <div class="card-media">${mediaHtml}</div>
+        <a class="card-media-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer nofollow" tabindex="-1">
+          <div class="card-media">${mediaHtml}</div>
+        </a>
         <div class="card-body">
           <div class="meta-row">
             <span class="platform-tag">${escapeHtml(item.platform || 'Rekomendasi')}</span>
             ${item.harga_tampil ? `<span class="price-text">${escapeHtml(item.harga_tampil)}</span>` : ''}
           </div>
-          <h2 class="card-title">${nomorUrut}. ${escapeHtml(item.nama_produk)}</h2>
+          <a class="card-title-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer nofollow">
+            <h2 class="card-title">${nomorUrut}. ${escapeHtml(item.nama_produk)}</h2>
+          </a>
           <p class="card-reason">${escapeHtml(item.alasan_singkat || 'Pilihan praktis untuk kebutuhan harian.')}</p>
           <a class="cta-btn" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer nofollow">
             Lihat Produk
@@ -182,8 +320,9 @@ function renderProducts() {
 
 function applyPayload(data, fromCache = false) {
   state.categories = Array.isArray(data.categories) ? data.categories : [];
-  state.products = Array.isArray(data.products) ? data.products : [];
+  state.products = normalizeAndSortProducts(data.products);
   renderCategories();
+  renderRangeBar();
   renderProducts();
   if (fromCache && state.products.length > 0) {
     els.statusBar.textContent += ' (dari cache)';
@@ -195,12 +334,18 @@ async function loadCatalog() {
   if (cached) {
     applyPayload(cached, true);
   } else {
-    els.statusBar.textContent = 'Memuat data katalog...';
+    renderLoadingState('Memuat data produk...');
   }
 
   if (!API_URL || API_URL === 'GANTI_DENGAN_URL_EXEC_KAMU') {
     if (!cached) {
+      els.statusBar.classList.remove('is-loading');
       els.statusBar.textContent = 'API_URL belum diatur di app.js.';
+      els.productGrid.innerHTML = `
+        <div class="empty-state">
+          Silakan isi <strong>API_URL</strong> dengan URL Web App Google Apps Script kamu di <code>app.js</code>.
+        </div>
+      `;
     }
     return;
   }
@@ -215,6 +360,7 @@ async function loadCatalog() {
     applyPayload(json, false);
   } catch (err) {
     if (!cached) {
+      els.statusBar.classList.remove('is-loading');
       els.statusBar.textContent = 'Gagal memuat katalog: ' + err.message;
       els.productGrid.innerHTML = `
         <div class="empty-state">
@@ -237,6 +383,14 @@ els.categoryBar.addEventListener('click', event => {
   if (!btn) return;
   state.selectedCategory = btn.getAttribute('data-category') || '';
   renderCategories();
+  renderProducts();
+});
+
+els.rangeBar.addEventListener('click', event => {
+  const btn = event.target.closest('.range-btn');
+  if (!btn) return;
+  state.selectedRange = btn.getAttribute('data-range') || '';
+  renderRangeBar();
   renderProducts();
 });
 
