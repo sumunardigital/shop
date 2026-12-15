@@ -1,14 +1,14 @@
 const API_URL = 'https://script.google.com/macros/s/AKfycbw-yfCJfG-KevhZCQQ7F82Zl1fX7B84xh_p_nu5OskKHM2kh0mqW99YpgNvYAkhefmE/exec';
 const CACHE_KEY = 'sumunar_shop_cache_v1';
 const GRID_PREF_KEY = 'sumunar_shop_grid_cols_v1';
-const CACHE_TTL_MS = 10 * 60 * 1000; // 10 menit
+const CACHE_TTL_MS = 10 * 60 * 1000;
 const RANGE_STEP = 50;
 
 const state = {
   categories: [],
-  products: [], // Sudah diurutkan dari urutan terbesar ke terkecil (terbaru di depan)
+  products: [],
   selectedCategory: '',
-  selectedRange: '', // Format "start-end", misal "1-50", "51-100", atau "" untuk semua
+  selectedRange: '',
   searchQuery: '',
   gridCols: readGridPref()
 };
@@ -45,18 +45,14 @@ function readGridPref() {
   try {
     const saved = Number(localStorage.getItem(GRID_PREF_KEY));
     if (saved === 1 || saved === 2 || saved === 3) return saved;
-  } catch (_) {
-    // Abaikan jika storage tidak tersedia
-  }
+  } catch (_) {}
   return 2;
 }
 
 function writeGridPref(cols) {
   try {
     localStorage.setItem(GRID_PREF_KEY, String(cols));
-  } catch (_) {
-    // Abaikan jika storage tidak tersedia
-  }
+  } catch (_) {}
 }
 
 function applyGridCols(cols) {
@@ -92,14 +88,9 @@ function writeCache(data) {
       savedAt: Date.now(),
       data: data
     }));
-  } catch (_) {
-    // Abaikan jika storage penuh atau diblokir
-  }
+  } catch (_) {}
 }
 
-/**
- * Menormalkan produk & mengurutkan dari urutan TERBESAR ke TERKECIL (terbaru paling atas).
- */
 function normalizeAndSortProducts(rawProducts) {
   const list = Array.isArray(rawProducts) ? rawProducts : [];
   return list
@@ -114,9 +105,6 @@ function normalizeAndSortProducts(rawProducts) {
     .sort((a, b) => b.urutan - a.urutan);
 }
 
-/**
- * Filter kategori hanya menampilkan kategori yang memiliki minimal 1 produk aktif.
- */
 function renderCategories() {
   const activeCategorySlugs = new Set(
     state.products
@@ -124,7 +112,6 @@ function renderCategories() {
       .filter(Boolean)
   );
 
-  // Jika kategori terpilih sudah tidak punya produk, reset ke Semua
   if (state.selectedCategory && !activeCategorySlugs.has(state.selectedCategory)) {
     state.selectedCategory = '';
   }
@@ -133,7 +120,6 @@ function renderCategories() {
     activeCategorySlugs.has(String(cat.slug || '').trim())
   );
 
-  // Fallback jika ada slug kategori di produk yang belum terdaftar di array categories
   const knownSlugs = new Set(availableCategories.map(c => c.slug));
   activeCategorySlugs.forEach(slug => {
     if (!knownSlugs.has(slug)) {
@@ -158,14 +144,12 @@ function renderCategories() {
   els.categoryBar.innerHTML = buttons.join('');
 }
 
-/**
- * Filter rentang 1-50, 51-100, dst. hanya muncul jika total produk > 50.
- */
 function renderRangeBar() {
   const total = state.products.length;
   if (total <= RANGE_STEP) {
     state.selectedRange = '';
     els.rangeBarWrap.hidden = true;
+    els.rangeBarWrap.setAttribute('hidden', '');
     els.rangeBar.innerHTML = '';
     return;
   }
@@ -188,6 +172,7 @@ function renderRangeBar() {
   }
 
   els.rangeBarWrap.hidden = false;
+  els.rangeBarWrap.removeAttribute('hidden');
   const buttons = [
     `<button type="button" class="range-btn ${state.selectedRange === '' ? 'active' : ''}" data-range="">Semua</button>`
   ];
@@ -205,7 +190,6 @@ function renderRangeBar() {
 function matchesOrderSearch(urutan, rawQuery) {
   const trimmed = rawQuery.trim();
   if (!trimmed) return false;
-  // Jika query murni angka, cek apakah nomor urutan mengandung angka tersebut (misal "3" cocok dengan 3, 13, 23, 33)
   if (/^\d+$/.test(trimmed)) {
     return String(urutan).includes(trimmed);
   }
