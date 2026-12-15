@@ -12,7 +12,7 @@
   --radius-md: 6px;
   --radius-sm: 4px;
   --shadow-sm: 0 2px 8px rgba(20, 42, 32, 0.05);
-  --shadow-sticky: 0 6px 18px rgba(20, 42, 32, 0.07);
+  --shadow-sticky: 0 6px 18px rgba(20, 42, 32, 0.08);
   --shadow-hover: 0 10px 22px rgba(23, 107, 85, 0.14);
 }
 
@@ -171,14 +171,15 @@ body {
   font-size: 13.5px;
 }
 
-/* Sticky Header Minimalis saat Scroll */
+/* Sticky Header Minimalis & Serasi dengan Kartu */
 .sticky-controls {
   position: sticky;
-  top: 0;
+  top: 6px;
   z-index: 30;
-  background: var(--bg);
-  border-bottom: 1px solid var(--line);
-  padding: 10px 0 9px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
   margin-bottom: 12px;
   box-shadow: var(--shadow-sticky);
 }
@@ -188,15 +189,16 @@ body {
   padding: 9px 12px;
   border-radius: var(--radius-md);
   border: 1px solid var(--line);
-  background: var(--surface);
+  background: #fafcfb;
   color: var(--text);
   font-size: 14px;
-  margin-bottom: 8px;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  margin-bottom: 10px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
 
 .search-wrap input:focus {
   outline: none;
+  background: var(--surface);
   border-color: var(--accent);
   box-shadow: 0 0 0 2px rgba(23, 107, 85, 0.16);
 }
@@ -248,7 +250,7 @@ body {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: 8px;
+  margin-top: 9px;
   overflow-x: auto;
   padding-bottom: 2px;
   scrollbar-width: none;
@@ -302,7 +304,9 @@ body {
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
-  margin-top: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #edf2ef;
 }
 
 .status-bar {
@@ -324,7 +328,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  background: var(--surface);
+  background: #f7faf8;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   padding: 2px 5px;
@@ -353,7 +357,7 @@ body {
 
 .grid-btn:hover {
   color: var(--text);
-  background: #eef3f0;
+  background: #e9efec;
 }
 
 .grid-btn.active {
@@ -426,6 +430,9 @@ body {
 @media (min-width: 640px) {
   .app {
     padding: 20px 18px 48px;
+  }
+  .sticky-controls {
+    padding: 13px 16px;
   }
   .product-grid.cols-2 {
     gap: 16px;
