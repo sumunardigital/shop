@@ -91,10 +91,6 @@ function writeCache(data) {
   } catch (_) {}
 }
 
-/**
- * Menormalkan produk & mengurutkan dari urutan TERBESAR ke TERKECIL (terbaru paling atas).
- * Jika ada nilai urutan yang sama/duplikat, pertahankan posisi relatif aslinya.
- */
 function normalizeAndSortProducts(rawProducts) {
   const list = Array.isArray(rawProducts) ? rawProducts : [];
   return list
@@ -284,15 +280,17 @@ function renderProducts() {
 
   els.productGrid.innerHTML = filtered.map((item, index) => {
     const nomorUrut = item.urutan;
+    const productId = String(item.id || '').trim();
     const imgSrc = sanitizeUrl(item.gambar);
     const href = sanitizeUrl(item.link_affiliate) || '#';
+    const dataAttr = productId ? ` data-product-id="${escapeHtml(productId)}"` : '';
     const mediaHtml = imgSrc
       ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.nama_produk)}" loading="lazy" />`
       : `<div class="card-placeholder">Foto belum diisi</div>`;
 
     return `
       <article class="card" style="--i: ${index};">
-        <a class="card-media-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer nofollow" tabindex="-1">
+        <a class="card-media-link" href="${escapeHtml(href)}"${dataAttr} target="_blank" rel="noopener noreferrer nofollow" tabindex="-1">
           <div class="card-media">${mediaHtml}</div>
         </a>
         <div class="card-body">
@@ -300,17 +298,23 @@ function renderProducts() {
             <span class="platform-tag">${escapeHtml(item.platform || 'Rekomendasi')}</span>
             ${item.harga_tampil ? `<span class="price-text">${escapeHtml(item.harga_tampil)}</span>` : ''}
           </div>
-          <a class="card-title-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer nofollow">
+          <a class="card-title-link" href="${escapeHtml(href)}"${dataAttr} target="_blank" rel="noopener noreferrer nofollow">
             <h2 class="card-title">${nomorUrut}. ${escapeHtml(item.nama_produk)}</h2>
           </a>
           <p class="card-reason">${escapeHtml(item.alasan_singkat || 'Pilihan praktis untuk kebutuhan harian.')}</p>
-          <a class="cta-btn" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer nofollow">
+          <a class="cta-btn" href="${escapeHtml(href)}"${dataAttr} target="_blank" rel="noopener noreferrer nofollow">
             Lihat Produk
           </a>
         </div>
       </article>
     `;
   }).join('');
+}
+
+function trackProductClick(productId) {
+  if (!productId || !API_URL || API_URL === 'GANTI_DENGAN_URL_EXEC_KAMU') return;
+  const url = `${API_URL}?action=click&id=${encodeURIComponent(productId)}`;
+  fetch(url, { method: 'GET', mode: 'no-cors', keepalive: true }).catch(() => {});
 }
 
 function applyPayload(data, fromCache = false) {
@@ -392,6 +396,13 @@ els.rangeBar.addEventListener('click', event => {
 els.searchInput.addEventListener('input', event => {
   state.searchQuery = event.target.value || '';
   renderProducts();
+});
+
+els.productGrid.addEventListener('click', event => {
+  const link = event.target.closest('a[data-product-id]');
+  if (!link) return;
+  const productId = link.getAttribute('data-product-id') || '';
+  trackProductClick(productId);
 });
 
 applyGridCols(state.gridCols);
